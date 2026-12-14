@@ -5,20 +5,19 @@ from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config
 from sqlalchemy import pool
-
 from alembic import context
 
 # Project root path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-# Import database configuration
+# Database configuration
 from app.database import Base
 from app.config import settings
 
-# Import all models
+# Import all models so Alembic can detect them
 import app.models
-
+import app.models.user
 
 # Alembic Config object
 config = context.config
@@ -28,7 +27,6 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Database URL from .env
-# Escape % for ConfigParser
 config.set_main_option(
     "sqlalchemy.url",
     settings.DATABASE_URL.replace("%", "%%")
@@ -39,7 +37,6 @@ target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
-
     url = config.get_main_option("sqlalchemy.url")
 
     context.configure(
@@ -55,7 +52,6 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
@@ -63,7 +59,6 @@ def run_migrations_online() -> None:
     )
 
     with connectable.connect() as connection:
-
         context.configure(
             connection=connection,
             target_metadata=target_metadata,

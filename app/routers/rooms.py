@@ -11,30 +11,44 @@ from app.models.booking import Booking
 from app.schemas.room import RoomCreate, RoomOut
 from app.repositories.booking_repository import room_has_overlap
 
+
 router = APIRouter(prefix="/api/v1/rooms", tags=["Rooms"])
 
 
+# Create Room
 @router.post("", response_model=RoomOut, status_code=201)
-def create_room(payload: RoomCreate, db: Session = Depends(get_db)):
+def create_room(
+    payload: RoomCreate,
+    db: Session = Depends(get_db)
+):
     existing = db.scalar(
         select(Room).where(Room.room_number == payload.room_number)
     )
 
     if existing:
-        raise HTTPException(status_code=409, detail="Room number already exists")
+        raise HTTPException(
+            status_code=409,
+            detail="Room number already exists"
+        )
 
     room = Room(**payload.model_dump())
+
     db.add(room)
     db.commit()
     db.refresh(room)
+
     return room
 
 
+# Get All Rooms
 @router.get("", response_model=list[RoomOut])
 def list_rooms(db: Session = Depends(get_db)):
-    return db.scalars(select(Room).order_by(Room.id)).all()
+    return db.scalars(
+        select(Room).order_by(Room.id)
+    ).all()
 
 
+# Check Room Availability
 @router.get("/availability", response_model=list[RoomOut])
 def room_availability(
     check_in: date = Query(...),
@@ -43,7 +57,10 @@ def room_availability(
     db: Session = Depends(get_db)
 ):
     if check_out <= check_in:
-        raise HTTPException(status_code=400, detail="Invalid dates")
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid dates"
+        )
 
     rooms = db.scalars(
         select(Room).where(
@@ -54,10 +71,16 @@ def room_availability(
 
     return [
         room for room in rooms
-        if not room_has_overlap(db, room.id, check_in, check_out)
+        if not room_has_overlap(
+            db,
+            room.id,
+            check_in,
+            check_out
+        )
     ]
 
 
+# Get Floor Summary
 @router.get("/floors")
 def get_floor_summary(db: Session = Depends(get_db)):
     results = db.execute(
@@ -79,10 +102,14 @@ def get_floor_summary(db: Session = Depends(get_db)):
     ]
 
 
+# Get Room Summary
 @router.get("/summary")
 def get_room_summary(db: Session = Depends(get_db)):
+
     total = db.scalar(
-        select(func.count(Room.id)).where(Room.is_active == True)
+        select(func.count(Room.id)).where(
+            Room.is_active == True
+        )
     ) or 0
 
     booked = db.scalar(
@@ -90,7 +117,10 @@ def get_room_summary(db: Session = Depends(get_db)):
         .join(Room, Booking.room_id == Room.id)
         .where(
             Room.is_active == True,
-            Booking.status.notin_(["CANCELLED", "COMPLETED"])
+            Booking.status.notin_([
+                "CANCELLED",
+                "CHECKED_OUT"
+            ])
         )
     ) or 0
 
@@ -101,11 +131,18 @@ def get_room_summary(db: Session = Depends(get_db)):
     }
 
 
+# Get Room By ID
 @router.get("/{room_id}", response_model=RoomOut)
-def get_room(room_id: int, db: Session = Depends(get_db)):
+def get_room(
+    room_id: int,
+    db: Session = Depends(get_db)
+):
     room = db.get(Room, room_id)
 
     if not room:
-        raise HTTPException(status_code=404, detail="Room not found")
+        raise HTTPException(
+            status_code=404,
+            detail="Room not found"
+        )
 
     return room
