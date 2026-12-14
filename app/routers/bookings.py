@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.auth import get_current_user
 from app.models.booking import Booking
-from app.schemas.booking import BookingCreate, BookingOut
+from app.schemas.booking import BookingCreate, BookingResponse
 from app.services.booking_service import create_booking
 
 
@@ -16,8 +16,7 @@ router = APIRouter(
 )
 
 
-# Create booking - Login required
-@router.post("", response_model=BookingOut, status_code=201)
+@router.post("", response_model=BookingResponse, status_code=201)
 def add_booking(
     payload: BookingCreate,
     user_id: str = Depends(get_current_user),
@@ -26,8 +25,7 @@ def add_booking(
     return create_booking(db, payload, int(user_id))
 
 
-# List only logged-in user's bookings
-@router.get("", response_model=list[BookingOut])
+@router.get("", response_model=list[BookingResponse])
 def list_bookings(
     user_id: str = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -39,8 +37,7 @@ def list_bookings(
     ).all()
 
 
-# Get only own booking
-@router.get("/{booking_id}", response_model=BookingOut)
+@router.get("/{booking_id}", response_model=BookingResponse)
 def get_booking(
     booking_id: int,
     user_id: str = Depends(get_current_user),
@@ -54,16 +51,12 @@ def get_booking(
     )
 
     if not booking:
-        raise HTTPException(
-            status_code=404,
-            detail="Booking not found"
-        )
+        raise HTTPException(status_code=404, detail="Booking not found")
 
     return booking
 
 
-# Cancel only own booking
-@router.patch("/{booking_id}/cancel", response_model=BookingOut)
+@router.patch("/{booking_id}/cancel", response_model=BookingResponse)
 def cancel_booking(
     booking_id: int,
     user_id: str = Depends(get_current_user),
@@ -77,21 +70,15 @@ def cancel_booking(
     )
 
     if not booking:
-        raise HTTPException(
-            status_code=404,
-            detail="Booking not found"
-        )
+        raise HTTPException(status_code=404, detail="Booking not found")
 
     if booking.status == "CANCELLED":
-        raise HTTPException(
-            status_code=409,
-            detail="Booking already cancelled"
-        )
+        raise HTTPException(status_code=409, detail="Booking already cancelled")
 
-    if booking.status == "COMPLETED":
+    if booking.status in ["CHECKED_IN", "CHECKED_OUT"]:
         raise HTTPException(
             status_code=400,
-            detail="Completed booking cannot be cancelled"
+            detail="Checked-in or checked-out booking cannot be cancelled"
         )
 
     booking.status = "CANCELLED"
