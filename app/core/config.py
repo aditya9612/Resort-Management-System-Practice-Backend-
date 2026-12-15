@@ -1,4 +1,7 @@
 <<<<<<< HEAD
+<<<<<<< HEAD
+=======
+>>>>>>> origin/yukta1
 import os
 from dotenv import load_dotenv
 
@@ -8,6 +11,7 @@ DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "mysql+pymysql://root:password@localhost:3306/booking_db"
 )
+<<<<<<< HEAD
 =======
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -41,3 +45,5 @@ class Settings(BaseSettings):
 
 settings = Settings()
 >>>>>>> origin/snehal
+=======
+>>>>>>> origin/yukta1
