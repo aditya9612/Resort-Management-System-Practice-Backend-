@@ -1,4 +1,5 @@
 
+<<<<<<< HEAD
 from pydantic import BaseModel, EmailStr, Field
 
 
@@ -9,10 +10,18 @@ class UserRegister(BaseModel):
 
 
 class UserLogin(BaseModel):
+=======
+from pydantic import BaseModel, EmailStr
+
+
+# Login Request Schema
+class LoginSchema(BaseModel):
+>>>>>>> origin/snehal
     email: EmailStr
     password: str
 
 
+<<<<<<< HEAD
 class UserResponse(BaseModel):
     id: int
     full_name: str
@@ -24,5 +33,9 @@ class UserResponse(BaseModel):
 
 
 class TokenResponse(BaseModel):
+=======
+# Login Response Schema
+class LoginResponseSchema(BaseModel):
+>>>>>>> origin/snehal
     access_token: str
     token_type: str = "bearer"

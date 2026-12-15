@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 @"
 .venv/
 venv/
@@ -9,3 +10,9 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 "@ | Set-Content .gitignore
+=======
+venv/   
+__pycache__/
+.env
+*.pyc
+>>>>>>> origin/snehal
