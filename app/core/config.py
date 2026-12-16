@@ -1,21 +1,10 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
->>>>>>> origin/yukta1
 import os
+from urllib.parse import quote_plus
+
 from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 load_dotenv()
-
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "mysql+pymysql://root:password@localhost:3306/booking_db"
-)
-<<<<<<< HEAD
-=======
-
-from pydantic_settings import BaseSettings, SettingsConfigDict
-from urllib.parse import quote_plus
 
 
 class Settings(BaseSettings):
@@ -30,11 +19,11 @@ class Settings(BaseSettings):
 
     model_config = SettingsConfigDict(
         env_file=".env",
-        extra="ignore"
+        extra="ignore",
     )
 
     @property
-    def DATABASE_URL(self):
+    def DATABASE_URL(self) -> str:
         encoded_password = quote_plus(self.DB_PASSWORD)
 
         return (
@@ -44,6 +33,8 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
->>>>>>> origin/snehal
-=======
->>>>>>> origin/yukta1
+
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    settings.DATABASE_URL,
+)

@@ -1,26 +1,9 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-@"
-=======
->>>>>>> origin/yukta1
 .venv/
 venv/
 __pycache__/
 *.py[cod]
-<<<<<<< HEAD
 *.pyc
 .env
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-"@ | Set-Content .gitignore
-=======
-venv/   
-__pycache__/
-.env
-*.pyc
->>>>>>> origin/snehal
-=======
-.env
-.pytest_cache/
->>>>>>> origin/yukta1

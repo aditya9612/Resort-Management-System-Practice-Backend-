@@ -1,18 +1,15 @@
-<<<<<<< HEAD
-
-<<<<<<< HEAD
 from sqlalchemy import (
-    Column,
-    Integer,
-    String,
-    Text,
-    Numeric,
     Boolean,
+    Column,
     DateTime,
     Enum,
-    Index
+    ForeignKey,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
 )
-
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
@@ -20,7 +17,6 @@ from app.database import Base
 
 
 class Room(Base):
-
     __tablename__ = "rooms"
 
     # Primary Key
@@ -28,7 +24,7 @@ class Room(Base):
         Integer,
         primary_key=True,
         index=True,
-        autoincrement=True
+        autoincrement=True,
     )
 
     # Room Information
@@ -36,24 +32,36 @@ class Room(Base):
         String(20),
         unique=True,
         nullable=False,
-        index=True
+        index=True,
     )
 
     room_name = Column(
         String(100),
-        nullable=True
+        nullable=True,
     )
 
     room_type = Column(
         String(60),
-        nullable=False,
-        index=True
+        nullable=True,
+        index=True,
+    )
+
+    room_type_id = Column(
+        Integer,
+        ForeignKey("room_types.id"),
+        nullable=True,
     )
 
     floor_number = Column(
         Integer,
         nullable=True,
-        default=1
+        default=1,
+    )
+
+    floor = Column(
+        Integer,
+        nullable=True,
+        default=1,
     )
 
     # Room Features
@@ -68,12 +76,12 @@ class Room(Base):
     capacity = Column(
         Integer,
         nullable=False,
-        default=2
+        default=2,
     )
 
     price_per_night = Column(
         Numeric(10, 2),
-        nullable=False
+        nullable=True,
     )
 
     # Room Status
@@ -85,37 +93,37 @@ class Room(Base):
             "DIRTY",
             "CLEANING",
             "MAINTENANCE",
-            name="room_status"
+            name="room_status",
         ),
         nullable=False,
         default="AVAILABLE",
-        index=True
+        index=True,
     )
 
     is_active = Column(
         Boolean,
         nullable=False,
-        default=True
+        default=True,
     )
 
     # Timestamps
     created_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False,
-        server_default=func.now()
+        server_default=func.now(),
     )
 
     updated_at = Column(
-        DateTime,
+        DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
-        onupdate=func.now()
+        onupdate=func.now(),
     )
 
     # Booking Relationship
     bookings = relationship(
         "Booking",
-        back_populates="room"
+        back_populates="room",
     )
 
     # Database Index
@@ -123,9 +131,18 @@ class Room(Base):
         Index(
             "ix_rooms_type_status",
             "room_type",
-            "status"
+            "status",
         ),
     )
+
+    @property
+    def room_type_name(self):
+        return self.room_type
+
+    @room_type_name.setter
+    def room_type_name(self, value):
+        if value is not None and not self.room_type:
+            self.room_type = value
 
     def __repr__(self):
         return (
@@ -135,47 +152,3 @@ class Room(Base):
             f"status='{self.status}'"
             f")>"
         )
-=======
-from sqlalchemy import Column, Integer, String, Text, DateTime, ForeignKey
-from sqlalchemy.sql import func
-
-from app.database.connection import Base
-
-=======
-from sqlalchemy import String, Numeric, Boolean
-from sqlalchemy.orm import Mapped, mapped_column
-from app.core.database import Base
->>>>>>> origin/yukta1
-
-class Room(Base):
-    __tablename__ = "rooms"
-
-<<<<<<< HEAD
-    id = Column(Integer, primary_key=True, index=True)
-    room_number = Column(String(20), unique=True, nullable=False)
-
-    room_type_id = Column(
-        Integer,
-        ForeignKey("room_types.id"),
-        nullable=False
-    )
-
-    floor = Column(Integer, nullable=False)
-    status = Column(String(30), default="AVAILABLE", nullable=False)
-    description = Column(Text, nullable=True)
-
-    created_at = Column(DateTime(timezone=True), server_default=func.now())
-    updated_at = Column(
-        DateTime(timezone=True),
-        server_default=func.now(),
-        onupdate=func.now()
-    )
->>>>>>> origin/snehal
-=======
-    id: Mapped[int] = mapped_column(primary_key=True, index=True)
-    room_number: Mapped[str] = mapped_column(String(20), unique=True, nullable=False)
-    room_type: Mapped[str] = mapped_column(String(60), nullable=False)
-    capacity: Mapped[int] = mapped_column(nullable=False, default=2)
-    price_per_night: Mapped[float] = mapped_column(Numeric(10, 2), nullable=False)
-    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
->>>>>>> origin/yukta1

@@ -1,9 +1,6 @@
-<<<<<<< HEAD
-<<<<<<< HEAD
-
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional, Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -15,7 +12,7 @@ RoomStatus = Literal[
     "OCCUPIED",
     "DIRTY",
     "CLEANING",
-    "MAINTENANCE"
+    "MAINTENANCE",
 ]
 
 
@@ -25,28 +22,35 @@ class RoomBase(BaseModel):
     room_number: str = Field(
         ...,
         min_length=1,
-        max_length=20
+        max_length=20,
     )
 
     room_name: Optional[str] = Field(
         None,
-        max_length=100
+        max_length=100,
     )
 
-    room_type: str = Field(
-        ...,
+    room_type: Optional[str] = Field(
+        None,
         min_length=1,
-        max_length=60
+        max_length=60,
     )
+
+    room_type_name: Optional[str] = None
 
     floor_number: Optional[int] = Field(
         default=1,
-        ge=0
+        ge=0,
+    )
+
+    floor: Optional[int] = Field(
+        default=None,
+        ge=0,
     )
 
     description: Optional[str] = Field(
         None,
-        max_length=500
+        max_length=500,
     )
 
     # Room Features
@@ -56,11 +60,11 @@ class RoomBase(BaseModel):
 
     capacity: int = Field(default=2, ge=1)
 
-    price_per_night: Decimal = Field(
-        ...,
+    price_per_night: Optional[Decimal] = Field(
+        default=None,
         gt=0,
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
     )
 
     amenities: Optional[str] = None
@@ -81,25 +85,28 @@ class RoomUpdate(BaseModel):
     room_number: Optional[str] = Field(
         None,
         min_length=1,
-        max_length=20
+        max_length=20,
     )
 
     room_name: Optional[str] = Field(
         None,
-        max_length=100
+        max_length=100,
     )
 
     room_type: Optional[str] = Field(
         None,
         min_length=1,
-        max_length=60
+        max_length=60,
     )
 
+    room_type_name: Optional[str] = None
+
     floor_number: Optional[int] = Field(None, ge=0)
+    floor: Optional[int] = Field(None, ge=0)
 
     description: Optional[str] = Field(
         None,
-        max_length=500
+        max_length=500,
     )
 
     has_ac: Optional[bool] = None
@@ -112,7 +119,7 @@ class RoomUpdate(BaseModel):
         None,
         gt=0,
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
     )
 
     amenities: Optional[str] = None
@@ -124,8 +131,14 @@ class RoomUpdate(BaseModel):
 class RoomResponse(RoomBase):
 
     id: int
+    has_ac: Optional[bool] = False
+    has_wifi: Optional[bool] = True
+    has_balcony: Optional[bool] = False
+    capacity: Optional[int] = 2
+    status: str = "AVAILABLE"
+    is_active: Optional[bool] = True
     created_at: datetime
-    updated_at: datetime
+    updated_at: Optional[datetime] = None
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -135,67 +148,14 @@ class RoomOut(BaseModel):
 
     id: int
     room_number: str
-    room_type: str
-    floor_number: int
+    room_type: Optional[str] = None
+    floor_number: Optional[int] = None
     description: Optional[str] = None
-    has_ac: bool
-    has_wifi: bool
-    has_balcony: bool
+    has_ac: Optional[bool] = False
+    has_wifi: Optional[bool] = True
+    has_balcony: Optional[bool] = False
     capacity: int
-    price_per_night: Decimal
-    is_active: bool
+    price_per_night: Optional[Decimal] = None
+    is_active: bool = True
 
     model_config = ConfigDict(from_attributes=True)
-=======
-from pydantic import BaseModel, Field
-from typing import Optional
-from datetime import datetime
-
-
-# Create Room Schema
-class RoomCreate(BaseModel):
-    room_number: str = Field(..., min_length=1, max_length=20)
-    room_type_name: str
-    floor: int = Field(..., ge=0)
-    status: str = "AVAILABLE"
-    description: Optional[str] = None
-
-
-# Update Room Schema
-class RoomUpdate(BaseModel):
-    room_number: Optional[str] = None
-    room_type_name: Optional[str] = None
-    floor: Optional[int] = None
-    status: Optional[str] = None
-    description: Optional[str] = None
-
-
-# Room Response Schema
-class RoomResponse(BaseModel):
-    id: int
-    room_number: str
-    room_type_name: str
-    floor: int
-    status: str
-    description: Optional[str]
-    created_at: datetime
-    updated_at: Optional[datetime]
->>>>>>> origin/snehal
-=======
-from pydantic import BaseModel, ConfigDict, Field
-
-class RoomCreate(BaseModel):
-    room_number: str = Field(min_length=1, max_length=20)
-    room_type: str = Field(min_length=2, max_length=60)
-    capacity: int = Field(default=2, ge=1)
-    price_per_night: float = Field(gt=0)
-
-class RoomOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    room_number: str
-    room_type: str
-    capacity: int
-    price_per_night: float
-    is_active: bool
->>>>>>> origin/yukta1
