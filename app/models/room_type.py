@@ -2,7 +2,7 @@ from sqlalchemy import Column, Integer, String, Boolean, Text, DateTime, Numeric
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 
-from app.database.connection import Base
+from app.database import Base
 
 
 class RoomType(Base):

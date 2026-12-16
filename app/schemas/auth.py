@@ -1,6 +1,4 @@
-
-<<<<<<< HEAD
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserRegister(BaseModel):
@@ -10,32 +8,31 @@ class UserRegister(BaseModel):
 
 
 class UserLogin(BaseModel):
-=======
-from pydantic import BaseModel, EmailStr
-
-
-# Login Request Schema
-class LoginSchema(BaseModel):
->>>>>>> origin/snehal
     email: EmailStr
     password: str
 
 
-<<<<<<< HEAD
+# Login Request Schema
+class LoginSchema(BaseModel):
+    email: EmailStr
+    password: str
+
+
 class UserResponse(BaseModel):
     id: int
     full_name: str
     email: EmailStr
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class TokenResponse(BaseModel):
-=======
+    access_token: str
+    token_type: str = "bearer"
+
+
 # Login Response Schema
 class LoginResponseSchema(BaseModel):
->>>>>>> origin/snehal
     access_token: str
     token_type: str = "bearer"

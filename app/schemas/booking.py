@@ -1,16 +1,8 @@
-<<<<<<< HEAD
-
 from datetime import date, datetime
 from decimal import Decimal
-from typing import Optional, Literal
+from typing import Literal, Optional
 
-from pydantic import (
-    BaseModel,
-    ConfigDict,
-    Field,
-    model_validator
-)
-
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Allowed Booking Status
 BookingStatus = Literal[
@@ -18,7 +10,7 @@ BookingStatus = Literal[
     "CONFIRMED",
     "CHECKED_IN",
     "CHECKED_OUT",
-    "CANCELLED"
+    "CANCELLED",
 ]
 
 
@@ -28,7 +20,7 @@ class BookingBase(BaseModel):
     booking_number: str = Field(
         ...,
         min_length=1,
-        max_length=30
+        max_length=30,
     )
 
     guest_id: int = Field(..., gt=0)
@@ -44,7 +36,7 @@ class BookingBase(BaseModel):
         ...,
         gt=0,
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
     )
 
     special_requests: Optional[str] = None
@@ -52,7 +44,7 @@ class BookingBase(BaseModel):
 
     booking_source: Optional[str] = Field(
         None,
-        max_length=50
+        max_length=50,
     )
 
     @model_validator(mode="after")
@@ -75,7 +67,7 @@ class BookingUpdate(BaseModel):
     booking_number: Optional[str] = Field(
         None,
         min_length=1,
-        max_length=30
+        max_length=30,
     )
 
     guest_id: Optional[int] = Field(None, gt=0)
@@ -91,7 +83,7 @@ class BookingUpdate(BaseModel):
         None,
         gt=0,
         max_digits=10,
-        decimal_places=2
+        decimal_places=2,
     )
 
     special_requests: Optional[str] = None
@@ -99,7 +91,7 @@ class BookingUpdate(BaseModel):
 
     booking_source: Optional[str] = Field(
         None,
-        max_length=50
+        max_length=50,
     )
 
 
@@ -129,24 +121,12 @@ class BookingSimpleCreate(BaseModel):
 
     number_of_guests: int = Field(
         default=1,
-        ge=1
+        ge=1,
     )
-=======
-from datetime import date
-from pydantic import BaseModel, ConfigDict, Field, model_validator
-
-class BookingCreate(BaseModel):
-    guest_id: int = Field(gt=0)
-    room_id: int = Field(gt=0)
-    check_in: date
-    check_out: date
-    number_of_guests: int = Field(default=1, ge=1)
->>>>>>> origin/yukta1
 
     @model_validator(mode="after")
     def validate_dates(self):
         if self.check_out <= self.check_in:
-<<<<<<< HEAD
             raise ValueError(
                 "check_out must be later than check_in"
             )
@@ -160,26 +140,25 @@ class BookingSimpleOut(BaseModel):
     guest_id: int
     room_id: int
 
-    check_in: date
-    check_out: date
+    check_in: Optional[date] = None
+    check_out: Optional[date] = None
 
-    number_of_guests: int
+    number_of_guests: Optional[int] = None
     total_amount: float
     status: str
 
     model_config = ConfigDict(from_attributes=True)
-=======
-            raise ValueError("check_out must be later than check_in")
-        return self
+
 
 class BookingOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
+
     id: int
     guest_id: int
     room_id: int
-    check_in: date
-    check_out: date
-    number_of_guests: int
+    check_in: Optional[date] = None
+    check_out: Optional[date] = None
+    number_of_guests: Optional[int] = None
     total_amount: float
     status: str
->>>>>>> origin/yukta1
+
+    model_config = ConfigDict(from_attributes=True)

@@ -1,12 +1,10 @@
-from app.database.connection import SessionLocal
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import JWTError
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
-from app.models.user import User
-from app.database.connection import SessionLocal
+
 from app.core.security import verify_access_token
-from app.crud.auth import get_user_by_email
+from app.database import SessionLocal
+from app.models.user import User
 
 
 def get_db():

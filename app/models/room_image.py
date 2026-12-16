@@ -2,7 +2,7 @@
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
 from sqlalchemy.sql import func
 
-from app.database.connection import Base
+from app.database import Base
 
 
 class RoomImage(Base):

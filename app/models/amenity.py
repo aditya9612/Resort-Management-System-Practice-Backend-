@@ -1,7 +1,7 @@
 
 from sqlalchemy import ( Column, Integer, String,Boolean,Text,DateTime,ForeignKey,Table)
 from sqlalchemy.sql import func
-from app.database.connection import Base
+from app.database import Base
 from sqlalchemy.orm import relationship
 
 room_type_amenities = Table(

@@ -1,7 +1,7 @@
 
 from datetime import datetime, timedelta, timezone
 
-import jwt
+from jose import JWTError, jwt
 
 from pwdlib import PasswordHash
 from fastapi import Depends, HTTPException, status
@@ -75,7 +75,7 @@ def get_current_user(
 
         return user_id
 
-    except jwt.InvalidTokenError:
+    except JWTError:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or expired token",
