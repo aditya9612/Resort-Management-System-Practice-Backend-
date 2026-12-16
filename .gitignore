@@ -4,3 +4,10 @@ __pycache__/
 *.py[cod]
 .env
 .pytest_cache/
+
+# Local database
+booking.db
+
+# Test output
+test_output.txt
+
