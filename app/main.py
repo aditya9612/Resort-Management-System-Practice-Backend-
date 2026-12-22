@@ -4,15 +4,15 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.database import get_db
-from app.routes.guest import router as guest_router
-from app.routes.room import router as room_router
-from app.routes.booking import router as booking_router
-from app.routes.checkin import router as checkin_router
-from app.routes.checkout import router as checkout_router
-from app.routes.housekeeping import router as housekeeping_router
-from app.routes.staff import router as staff_router
-from app.routes.invoice import router as invoice_router
-from app.routes.dashboard import router as dashboard_router
+from app.routers.guest import router as guest_router
+from app.routers.room import router as room_router
+from app.routers.booking import router as booking_router
+from app.routers.checkin import router as checkin_router
+from app.routers.checkout import router as checkout_router
+from app.routers.housekeeping import router as housekeeping_router
+from app.routers.staff import router as staff_router
+from app.routers.invoice import router as invoice_router
+from app.routers.dashboard import router as dashboard_router
 
 
 # Create FastAPI Application
