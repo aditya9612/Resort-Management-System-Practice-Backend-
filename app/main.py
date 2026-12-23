@@ -1,85 +1,48 @@
-from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy import text
-from sqlalchemy.orm import Session
+﻿from datetime import datetime
+from decimal import Decimal
+from typing import Optional
+from pydantic import BaseModel, ConfigDict, Field
 
-from app.config import settings
-from app.database import get_db
-from app.routers.guest import router as guest_router
-from app.routers.room import router as room_router
-from app.routers.booking import router as booking_router
-from app.routers.checkin import router as checkin_router
-from app.routers.checkout import router as checkout_router
-from app.routers.housekeeping import router as housekeeping_router
-from app.routers.staff import router as staff_router
-from app.routers.invoice import router as invoice_router
-from app.routers.dashboard import router as dashboard_router
+ROOM_STATUSES = ['AVAILABLE', 'RESERVED', 'OCCUPIED', 'DIRTY', 'CLEANING', 'MAINTENANCE']
 
+class RoomBase(BaseModel):
+    room_number: str = Field(..., min_length=1, max_length=20)
+    room_name: Optional[str] = Field(None, max_length=100)
+    room_type: str = Field(..., min_length=1, max_length=60)
+    floor_number: Optional[int] = None
+    capacity: int = Field(default=2, ge=1)
+    price_per_night: Decimal = Field(..., gt=0, max_digits=10, decimal_places=2)
+    description: Optional[str] = None
+    amenities: Optional[str] = None
+    status: str = 'AVAILABLE'
+    is_active: bool = True
 
-# Create FastAPI Application
+class RoomCreate(RoomBase):
+    pass
 
-app = FastAPI(
-    title=settings.APP_NAME,
-    version=settings.APP_VERSION,
-    description="Resort Operations Management Backend API",
-    debug=settings.DEBUG
-)
+class RoomUpdate(BaseModel):
+    room_number: Optional[str] = Field(None, min_length=1, max_length=20)
+    room_name: Optional[str] = Field(None, max_length=100)
+    room_type: Optional[str] = Field(None, min_length=1, max_length=60)
+    floor_number: Optional[int] = None
+    capacity: Optional[int] = Field(None, ge=1)
+    price_per_night: Optional[Decimal] = Field(None, gt=0, max_digits=10, decimal_places=2)
+    description: Optional[str] = None
+    amenities: Optional[str] = None
+    status: Optional[str] = None
+    is_active: Optional[bool] = None
 
+class RoomResponse(RoomBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    model_config = ConfigDict(from_attributes=True)
 
-# Register Guest Router
-app.include_router(guest_router)
-app.include_router(room_router)
-app.include_router(booking_router)
-app.include_router(checkin_router)
-app.include_router(checkout_router)
-app.include_router(housekeeping_router)
-app.include_router(staff_router)
-app.include_router(invoice_router)
-app.include_router(dashboard_router)
-
-
-
-# Root API
-@app.get("/")
-def root():
-
-    return {
-        "message": "Resort Operations Backend Running Successfully",
-        "application": settings.APP_NAME,
-        "version": settings.APP_VERSION
-    }
-
-
-# Health Check API
-@app.get("/api/health")
-def health_check():
-
-    return {
-        "status": "healthy",
-        "application": settings.APP_NAME,
-        "message": "Backend is running successfully"
-    }
-
-
-# Database Connection Check API
-@app.get("/api/database-check")
-def database_check(db: Session = Depends(get_db)):
-
-    try:
-        db.execute(text("SELECT 1"))
-
-        return {
-            "status": "connected",
-            "database": settings.DB_NAME,
-            "message": "MySQL Database Connected Successfully"
-        }
-
-    except Exception as error:
-
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "status": "error",
-                "message": "Database Connection Failed",
-                "details": str(error)
-            }
-        )
+class RoomOut(BaseModel):
+    id: int
+    room_number: str
+    room_type: str
+    capacity: int
+    price_per_night: Decimal
+    is_active: bool
+    model_config = ConfigDict(from_attributes=True)

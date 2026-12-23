@@ -1,5 +1,4 @@
-
-from sqlalchemy import Column, Integer, String, Text, DateTime
+﻿from sqlalchemy import Column, Integer, String, Text, DateTime
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 
@@ -7,45 +6,25 @@ from app.database import Base
 
 
 class Guest(Base):
-
     __tablename__ = "guests"
 
-    # Primary Key
-    id = Column(
-        Integer,
-        primary_key=True,
-        index=True,
-        autoincrement=True
-    )
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
 
-    # Guest Information
-    first_name = Column(String(100), nullable=False)
-    last_name = Column(String(100), nullable=False)
+    full_name = Column(String(120), nullable=True)
+    first_name = Column(String(100), nullable=True)
+    last_name = Column(String(100), nullable=True)
 
-    email = Column(
-        String(150),
-        unique=True,
-        nullable=True,
-        index=True
-    )
+    email = Column(String(255), unique=True, nullable=True, index=True)
+    phone = Column(String(20), nullable=False, index=True)
 
-    phone = Column(
-        String(20),
-        nullable=False,
-        index=True
-    )
-
-    # Identity Information
     id_proof_type = Column(String(50), nullable=True)
     id_proof_number = Column(String(100), nullable=True)
 
-    # Address Information
     address = Column(Text, nullable=True)
     city = Column(String(100), nullable=True)
     state = Column(String(100), nullable=True)
     country = Column(String(100), nullable=True)
 
-    # Timestamps
     created_at = Column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -59,8 +38,4 @@ class Guest(Base):
         nullable=False
     )
 
-    # Relationship with Booking
-    bookings = relationship(
-        "Booking",
-        back_populates="guest"
-    )
+    bookings = relationship("Booking", back_populates="guest")
