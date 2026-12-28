@@ -15,15 +15,18 @@ def get_password_hash(password: str) -> str:
     return password_hash.hash(password)
 
 
-# Verify a password against its stored hash
+# Verify password
 def verify_password(
     plain_password: str,
     hashed_password: str,
 ) -> bool:
-    return password_hash.verify(plain_password, hashed_password)
+    return password_hash.verify(
+        plain_password,
+        hashed_password,
+    )
 
 
-# Create an access token
+# Create access token
 def create_access_token(data: dict) -> str:
     to_encode = data.copy()
 
@@ -43,7 +46,7 @@ def create_access_token(data: dict) -> str:
     )
 
 
-# Create a refresh token
+# Create refresh token
 def create_refresh_token(data: dict) -> str:
     to_encode = data.copy()
 
@@ -63,7 +66,7 @@ def create_refresh_token(data: dict) -> str:
     )
 
 
-# Decode and verify a JWT token
+# Decode and verify JWT token
 def decode_token(token: str) -> dict:
     return jwt.decode(
         token,

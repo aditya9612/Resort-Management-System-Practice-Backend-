@@ -16,7 +16,7 @@ bearer_scheme = HTTPBearer(
 )
 
 
-# Get the currently authenticated user
+# Get currently authenticated user
 def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
     db: Session = Depends(get_db),
@@ -34,7 +34,6 @@ def get_current_user(
     try:
         payload = decode_token(credentials.credentials)
 
-        # Accept only access tokens
         if payload.get("type") != "access":
             raise credentials_exception
 
@@ -56,7 +55,7 @@ def get_current_user(
     return user
 
 
-# Check whether the authenticated user is active
+# Check whether user is active
 def get_current_active_user(
     current_user: User = Depends(get_current_user),
 ) -> User:
@@ -70,7 +69,7 @@ def get_current_active_user(
     return current_user
 
 
-# Check whether the authenticated user is an admin
+# Check whether user is admin
 def get_current_admin_user(
     current_user: User = Depends(get_current_active_user),
 ) -> User:

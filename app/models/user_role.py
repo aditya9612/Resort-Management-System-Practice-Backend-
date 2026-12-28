@@ -1,26 +1,22 @@
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import (
-    DateTime,
-    ForeignKey,
-    Integer,
-    UniqueConstraint,
-)
+from sqlalchemy import DateTime, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.connection import Base
+
+if TYPE_CHECKING:
+    from app.models.user import User
+    from app.models.role import Role
 
 
 class UserRole(Base):
     __tablename__ = "user_roles"
 
     __table_args__ = (
-        UniqueConstraint(
-            "user_id",
-            "role_id",
-            name="uq_user_role",
-        ),
+        UniqueConstraint("user_id", "role_id", name="uq_user_role"),
     )
 
     id: Mapped[int] = mapped_column(

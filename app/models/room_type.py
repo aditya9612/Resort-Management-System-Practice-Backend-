@@ -53,7 +53,15 @@ class RoomType(Base):
     # Record creation time
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
-        default=datetime.utcnow,
+        default=datetime.now,
+        nullable=False,
+    )
+
+    # Record last update time
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.now,
+        onupdate=datetime.now,
         nullable=False,
     )
 
@@ -61,3 +69,6 @@ class RoomType(Base):
     rooms: Mapped[list["Room"]] = relationship(
         back_populates="room_type",
     )
+
+    def __repr__(self) -> str:
+        return f"<RoomType(id={self.id}, name='{self.name}', capacity={self.capacity}, base_price={self.base_price})>"

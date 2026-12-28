@@ -1,10 +1,13 @@
-
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.connection import Base
+
+if TYPE_CHECKING:
+    from app.models.room import Room
 
 
 class RoomImage(Base):
@@ -25,29 +28,37 @@ class RoomImage(Base):
         index=True,
     )
 
-    # Image URL or file path
+    # Image URL
     image_url: Mapped[str] = mapped_column(
         String(500),
         nullable=False,
     )
 
-    # Image description
-    caption: Mapped[str | None] = mapped_column(
-        String(255),
-        nullable=True,
-    )
-
-    # Main image status
+    # Is this the primary image for the room
     is_primary: Mapped[bool] = mapped_column(
         Boolean,
         default=False,
         nullable=False,
     )
 
-    # Image creation time
+    # Image description / alt text
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    # Record creation time
     created_at: Mapped[datetime] = mapped_column(
         DateTime,
         default=datetime.utcnow,
+        nullable=False,
+    )
+
+    # Record last update time
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
         nullable=False,
     )
 
@@ -55,3 +66,10 @@ class RoomImage(Base):
     room: Mapped["Room"] = relationship(
         back_populates="images",
     )
+
+    def __repr__(self) -> str:
+        return (
+            f"<RoomImage(id={self.id}, "
+            f"room_id={self.room_id}, "
+            f"is_primary={self.is_primary})>"
+        )

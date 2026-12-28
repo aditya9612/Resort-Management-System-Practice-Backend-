@@ -1,10 +1,16 @@
-
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.connection import Base
+
+if TYPE_CHECKING:
+    from app.models.room_type import RoomType
+    from app.models.room_amenity import RoomAmenity
+    from app.models.room_image import RoomImage
+    from app.models.booking import Booking
 
 
 class Room(Base):
@@ -73,4 +79,8 @@ class Room(Base):
     images: Mapped[list["RoomImage"]] = relationship(
         back_populates="room",
         cascade="all, delete-orphan",
+    )
+
+    bookings: Mapped[list["Booking"]] = relationship(
+        back_populates="room",
     )

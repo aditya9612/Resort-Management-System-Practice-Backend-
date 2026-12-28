@@ -1,15 +1,15 @@
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
-from sqlalchemy import (
-    DateTime,
-    ForeignKey,
-    Integer,
-    UniqueConstraint,
-)
+from sqlalchemy import DateTime, ForeignKey, Integer, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.connection import Base
+from app.models.permission import Permission
+
+if TYPE_CHECKING:
+    from app.models.role import Role
 
 
 class RolePermission(Base):

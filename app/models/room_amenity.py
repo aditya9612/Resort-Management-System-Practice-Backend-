@@ -1,22 +1,14 @@
-
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, Integer, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.connection import Base
+from app.models.room import Room
 
 
 class RoomAmenity(Base):
     __tablename__ = "room_amenities"
-
-    __table_args__ = (
-        UniqueConstraint(
-            "room_id",
-            "amenity_id",
-            name="uq_room_amenity",
-        ),
-    )
 
     # Primary key
     id: Mapped[int] = mapped_column(
@@ -33,12 +25,16 @@ class RoomAmenity(Base):
         index=True,
     )
 
-    # Amenity foreign key
-    amenity_id: Mapped[int] = mapped_column(
-        Integer,
-        ForeignKey("amenities.id", ondelete="CASCADE"),
+    # Amenity name
+    amenity_name: Mapped[str] = mapped_column(
+        String(100),
         nullable=False,
-        index=True,
+    )
+
+    # Amenity description
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
     )
 
     # Record creation time
@@ -48,11 +44,22 @@ class RoomAmenity(Base):
         nullable=False,
     )
 
-    # ORM relationships
+    # Record last update time
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime,
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False,
+    )
+
+    # ORM relationship
     room: Mapped["Room"] = relationship(
         back_populates="room_amenities",
     )
 
-    amenity: Mapped["Amenity"] = relationship(
-        back_populates="room_amenities",
-    )
+    def __repr__(self) -> str:
+        return (
+            f"<RoomAmenity(id={self.id}, "
+            f"room_id={self.room_id}, "
+            f"amenity_name='{self.amenity_name}')>"
+        )

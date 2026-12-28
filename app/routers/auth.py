@@ -63,7 +63,6 @@ def register_user(
     user_data: UserCreate,
     db: Session = Depends(get_db),
 ):
-
     if get_user_by_email(db, user_data.email):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
@@ -81,7 +80,6 @@ def register_user(
 
     except IntegrityError:
         db.rollback()
-
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Email or username already registered",
@@ -97,7 +95,6 @@ def login_user(
     login_data: UserLogin,
     db: Session = Depends(get_db),
 ):
-
     user = get_user_by_email(db, login_data.email)
 
     if user is None or not verify_password(
@@ -121,7 +118,6 @@ def login_user(
     }
 
     access_token = create_access_token(token_data)
-
     refresh_token = generate_refresh_token(token_data)
 
     payload = decode_token(refresh_token)
@@ -156,7 +152,6 @@ def refresh_access_token(
     request_data: RefreshTokenRequest,
     db: Session = Depends(get_db),
 ):
-
     raw_token = request_data.refresh_token
 
     try:
@@ -179,7 +174,6 @@ def refresh_access_token(
     token_hash = hash_refresh_token(raw_token)
 
     try:
-        # Lock the refresh token row to prevent concurrent reuse
         stored_token = (
             db.query(RefreshToken)
             .filter(RefreshToken.token == token_hash)
@@ -214,7 +208,6 @@ def refresh_access_token(
         }
 
         new_access_token = create_access_token(token_data)
-
         new_refresh_token = generate_refresh_token(token_data)
 
         new_payload = decode_token(new_refresh_token)
@@ -226,14 +219,12 @@ def refresh_access_token(
 
         new_token_hash = hash_refresh_token(new_refresh_token)
 
-        # Revoke old token without committing
         revoke_refresh_token(
             db,
             stored_token,
             commit=False,
         )
 
-        # Store new token without committing
         create_refresh_token(
             db=db,
             user_id=user.id,
@@ -242,7 +233,6 @@ def refresh_access_token(
             commit=False,
         )
 
-        # Commit both operations atomically
         db.commit()
 
     except HTTPException:
@@ -260,7 +250,7 @@ def refresh_access_token(
     )
 
 
-# Logout user by revoking refresh token
+# Logout user
 @router.post(
     "/logout",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -270,7 +260,6 @@ def logout_user(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-
     try:
         payload = decode_token(request_data.refresh_token)
 
@@ -330,5 +319,4 @@ def logout_user(
 def get_my_profile(
     current_user: User = Depends(get_current_active_user),
 ):
-
     return current_user
