@@ -3,13 +3,14 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    APP_NAME: str
+    APP_NAME: str = "Resort Management System API"
 
-    DATABASE_HOST: str
-    DATABASE_PORT: int
-    DATABASE_USER: str
-    DATABASE_PASSWORD: str
-    DATABASE_NAME: str
+    DATABASE_HOST: str = "127.0.0.1"
+    DATABASE_PORT: int = 3306
+    DATABASE_USER: str = ""
+    DATABASE_PASSWORD: str = ""
+    DATABASE_NAME: str = ""
+    SQLALCHEMY_DATABASE_URL: str | None = None
 
     # JWT settings
     SECRET_KEY: str
@@ -25,6 +26,11 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self):
+        if self.SQLALCHEMY_DATABASE_URL:
+            return self.SQLALCHEMY_DATABASE_URL
+        if not self.DATABASE_USER or not self.DATABASE_PASSWORD or not self.DATABASE_NAME:
+            return "sqlite:///./resort_management.db"
+
         from sqlalchemy.engine import URL
 
         return URL.create(
