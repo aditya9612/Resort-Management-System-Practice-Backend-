@@ -52,14 +52,6 @@ app.include_router(room_amenities.router)
 app.include_router(user_roles.router)
 app.include_router(role_permissions.router)
 
-#anands routers
-app.include_router(checkin.router)
-app.include_router(checkout.router)
-app.include_router(housekeeping.router)
-app.include_router(invoice.router)
-app.include_router(invoice_item.router)
-app.include_router(dashboard.router)
-app.include_router(reports.router)
 
 # Static booking paths must be registered before /bookings/{booking_id}.
 app.include_router(guests.router)
@@ -71,6 +63,16 @@ app.include_router(discounts.router)
 app.include_router(payments.router)
 app.include_router(refunds.router)
 app.include_router(bookings.router)
+
+#anands routers
+app.include_router(checkin.router)
+app.include_router(checkout.router)
+app.include_router(housekeeping.router)
+app.include_router(invoice.router)
+app.include_router(invoice_item.router)
+app.include_router(dashboard.router)
+app.include_router(reports.router)
+
 
 @app.get("/")
 def root():
