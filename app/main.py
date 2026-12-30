@@ -53,16 +53,17 @@ app.include_router(user_roles.router)
 app.include_router(role_permissions.router)
 
 
-# Static booking paths must be registered before /bookings/{booking_id}.
+# Yukta Routers
 app.include_router(guests.router)
+app.include_router(bookings.router)
+app.include_router(booking_guests.router)
 app.include_router(booking_availability.router)
 app.include_router(booking_history.router)
 app.include_router(booking_cancellations.router)
-app.include_router(booking_guests.router)
 app.include_router(discounts.router)
 app.include_router(payments.router)
 app.include_router(refunds.router)
-app.include_router(bookings.router)
+
 
 #anands routers
 app.include_router(checkin.router)
