@@ -21,11 +21,16 @@ from app.models.discount import Discount
 from app.models.booking_discount import BookingDiscount
 from app.models.payment import Payment
 from app.models.refund import Refund
+from app.models.checkin import Checkin
+from app.models.checkout import Checkout
+from app.models.housekeeping import HousekeepingTask
+from app.models.invoice import Invoice
+from app.models.invoice_item import InvoiceItem
 
 __all__ = [
     "User", "Role", "Permission", "UserRole", "RolePermission", "RefreshToken",
     "Department", "Staff", "StaffAttendance", "RoomType", "Room", "Amenity",
     "RoomAmenity", "RoomImage", "Guest", "Booking", "BookingGuest",
     "BookingStatusHistory", "BookingCancellation", "Discount", "BookingDiscount",
-    "Payment", "Refund",
+    "Payment", "Refund","Checkin", "Checkout", "HousekeepingTask", "Invoice", "InvoiceItem",
 ]
