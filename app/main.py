@@ -3,13 +3,14 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from app.core.config import settings
 from app.database.connection import engine
+from app.routers import reports
 import app.models  # noqa: F401
 from app.database.connection import Base
 from app.routers import (
     auth, users, roles, permissions, departments, staff, staff_attendance,
     room_types, rooms, amenities, room_images, room_amenities, user_roles,
     role_permissions, guests, booking_guests, booking_availability,
-    booking_history, booking_cancellations, discounts, payments, refunds, bookings,
+    booking_history, booking_cancellations, discounts, payments, refunds, bookings,checkin, checkout, housekeeping, invoice, invoice_item, dashboard,
 )
 
 app = FastAPI(title=settings.APP_NAME, description="Resort Management System API", version="1.1.0")
@@ -50,6 +51,15 @@ app.include_router(room_images.router)
 app.include_router(room_amenities.router)
 app.include_router(user_roles.router)
 app.include_router(role_permissions.router)
+
+#anands routers
+app.include_router(checkin.router)
+app.include_router(checkout.router)
+app.include_router(housekeeping.router)
+app.include_router(invoice.router)
+app.include_router(invoice_item.router)
+app.include_router(dashboard.router)
+app.include_router(reports.router)
 
 # Static booking paths must be registered before /bookings/{booking_id}.
 app.include_router(guests.router)

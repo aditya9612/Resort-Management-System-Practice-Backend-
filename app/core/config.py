@@ -1,5 +1,7 @@
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL, make_url
 
 
 class Settings(BaseSettings):
@@ -10,6 +12,13 @@ class Settings(BaseSettings):
     DATABASE_USER: str = ""
     DATABASE_PASSWORD: str = ""
     DATABASE_NAME: str = ""
+
+    # Read DATABASE_URL from .env
+    DATABASE_URL_ENV: str | None = Field(
+        default=None,
+        validation_alias="DATABASE_URL",
+    )
+
     SQLALCHEMY_DATABASE_URL: str | None = None
 
     # JWT settings
@@ -26,12 +35,23 @@ class Settings(BaseSettings):
 
     @property
     def DATABASE_URL(self):
-        if self.SQLALCHEMY_DATABASE_URL:
-            return self.SQLALCHEMY_DATABASE_URL
-        if not self.DATABASE_USER or not self.DATABASE_PASSWORD or not self.DATABASE_NAME:
-            return "sqlite:///./resort_management.db"
+        raw_url = (
+            self.SQLALCHEMY_DATABASE_URL
+            or self.DATABASE_URL_ENV
+        )
 
-        from sqlalchemy.engine import URL
+        if raw_url:
+            return make_url(raw_url)
+
+        if (
+            not self.DATABASE_USER
+            or not self.DATABASE_PASSWORD
+            or not self.DATABASE_NAME
+        ):
+            return URL.create(
+                drivername="sqlite",
+                database="./resort_management.db",
+            )
 
         return URL.create(
             drivername="mysql+pymysql",
